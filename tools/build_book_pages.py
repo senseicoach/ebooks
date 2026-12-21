@@ -125,13 +125,28 @@ SOCIAL = {
    locale="pt_BR", alt="The Brazilian Edge, livro gratuito de Ron Taylor", wide_preview=True),
 }
 
+# Short descriptions for Google (under 160 characters). Books not listed use their normal description.
+META_DESC = {
+ "52-hours-to-a-winning-interview": "52 casos com respostas fortes analisadas em detalhe, para brasileiros que se preparam para entrevistas de emprego no Canadá. Livro gratuito em inglês.",
+ "blue-ocean": "52 estudos de caso, do Cirque du Soleil ao Nubank e às Havaianas, com vocabulário, exercícios práticos e gabarito. Livro gratuito em inglês.",
+ "crisis-management": "52 estudos de caso sobre viradas corporativas, crises de imagem e cibersegurança e reinvenção pessoal. Livro gratuito em inglês.",
+ "diplomacy": "300 frases diplomáticas em inglês para os momentos difíceis no trabalho, cada uma com a versão direta demais e um exemplo de uso. Livro gratuito.",
+ "evolving": "Catorze capítulos sobre quem você pode se tornar quando o seu mundo muda, da emigração à IA. Livro gratuito em inglês.",
+ "habits-that-empower": "50 estudos de caso sobre como se constroem hábitos úteis, cada um com um Habit Lab para você experimentar. Livro gratuito em inglês.",
+ "shadows-in-the-cave": "52 experimentos mentais clássicos, da Caverna de Platão a Asimov, com aplicação profissional, vocabulário e discussão. Livro gratuito em inglês.",
+ "the-art-of-speaking-confidently": "200 situações do trabalho e do dia a dia, com respostas passiva, agressiva e assertiva, para dizer o que você pensa com clareza. Livro gratuito em inglês.",
+ "the-brazilian-edge": "52 lições sobre o que você, profissional brasileiro, traz para o Canadá e como usar isso a seu favor. Livro gratuito em inglês.",
+ "the-first-90-days": "52 casos sobre o período de experiência no Canadá: as regras não escritas e as frases que funcionam nos três primeiros meses. Livro gratuito em inglês.",
+ "the-psychology-of-going-beyond": "52 estudos de caso sobre como crenças, medo e hábitos moldam o que você se permite tentar. Livro gratuito para alunos avançados de inglês.",
+}
+
 TPL = """<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · executiveclass.ca</title>
-<meta name="description" content="{desc}">
+<meta name="description" content="{metadesc}">
 <meta property="og:type" content="book">
 <meta property="og:site_name" content="executiveclass.ca">
 <meta property="og:title" content="{ogtitle}">
@@ -254,7 +269,7 @@ for b in books:
     page = TPL.format(v=V, site=SITE, id=b["id"], wideclass=" wide" if wide else "",
         coverfile=coverfile, ogimage=ogimage, ogextra=ogextra, ogimgextra=ogimgextra, cta=cta,
         ogtitle=e(soc.get("title", b["title"])), ogdesc=e(soc.get("desc", d_pt)),
-        title=e(b["title"]), desc=e(d_pt),
+        title=e(b["title"]), metadesc=e(META_DESC.get(b["id"], d_pt)),
         langlabel=both(LABEL["pt"]["bi" if b["bi"] else b["lang"]], LABEL["en"]["bi" if b["bi"] else b["lang"]]), tagline=both(TAGLINE["pt"], TAGLINE["en"]),
         descbody=both(e(d_pt), e(d_en)),
         dlpdf=both(DL["pt"][0], DL["en"][0]), dlepub=both(DL["pt"][1], DL["en"][1]), size=size, psize=psize, helptitle=both(HELP["pt"][0], HELP["en"][0]),
