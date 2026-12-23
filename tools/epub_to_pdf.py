@@ -31,7 +31,48 @@ body { margin: 0 !important; padding: 0 !important; background: none !important;
 .spine-doc.is-cover img, .spine-doc.is-cover svg { display:block; width: 6in; height: 9in; }
 img { max-width: 100%; }
 a { color: inherit; }
+tr, .connects-list li { break-inside: avoid; }
+/* drop caps print over the text in WeasyPrint: use a plain raised initial instead */
+.chapter-body p:first-of-type:first-letter { float: none !important; font-size: 1.7em !important;
+  line-height: 1 !important; padding: 0 !important; }
 """
+
+LABEL_CLASS = re.compile(r"(^|[\s_-])(label|sub|level|lab|title|head|kicker|eyebrow)($|[\s_-])", re.I)
+
+
+def add_style(el, css):
+    el.set("style", ((el.get("style") or "").rstrip("; ") + "; " + css).lstrip("; "))
+
+
+def keep_labels_with_text(body):
+    """Stop short labels ("Why it worked", "DISCUSS") being left alone at the foot of a page."""
+    def text(e):
+        return re.sub(r"\s+", " ", "".join(e.itertext())).strip()
+    for el in body.iter():
+        tag = local(el.tag)
+        if tag not in ("p", "div", "span", "dt", "li"):
+            continue
+        txt = text(el)
+        if not txt:
+            continue
+        kids = [k for k in el if isinstance(k.tag, str)]
+        bold = (tag == "p" and len(kids) == 1 and local(kids[0].tag) in ("strong", "b")
+                and not (el.text or "").strip() and not (kids[0].tail or "").strip())
+        named = bool(LABEL_CLASS.search(el.get("class") or ""))
+        nxt = el.getnext()
+        if tag == "dt" or (len(txt) <= 110 and nxt is not None and (bold or named)):
+            add_style(el, "break-after: avoid; page-break-after: avoid")
+            par = el.getparent()
+            if local(par.tag) == "div" and par is not body and len(text(par)) <= 650:
+                add_style(par, "break-inside: avoid; page-break-inside: avoid")
+        # "<p><span>Label</span>text": keep the label and its short text together
+        if tag == "p" and kids and not (el.text or "").strip() and len(txt) <= 650 and (
+                (local(kids[0].tag) == "span" and len(text(kids[0])) <= 40)
+                or any(local(k.tag) == "br" for k in kids[1:3])):
+            add_style(el, "break-inside: avoid; page-break-inside: avoid")
+        # story links: a heading followed by its explanation
+        if tag == "div" and "connect" in (el.get("class") or "") and len(txt) <= 650:
+            add_style(el, "break-inside: avoid; page-break-inside: avoid")
 
 
 def local(tag):
@@ -92,6 +133,7 @@ def main(epub, out, work=None):
         is_cover = ("cover" in (it.get("id") or "").lower() and n == 0) or \
                    (body.get("id") == "cover") or ("coverbody" in (body.get("class") or "")) or \
                    (body.get("{http://www.idpf.org/2007/ops}type") == "cover")
+        keep_labels_with_text(body)
         # rebase urls
         for el in body.iter():
             if not isinstance(el.tag, str):
